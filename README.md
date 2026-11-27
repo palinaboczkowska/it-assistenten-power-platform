@@ -1,51 +1,58 @@
-# IT-assistenten – Power Platform-lösning som kod
+# IT Assistant – a Power Platform solution as code
 
-Eget projekt i en Microsoft 365-sandlåda (påhittat företag: Nordljus AB). Hela lösningen – agent, flöden och app – är exporterad från Power Platform med **Power Platform CLI (`pac`)** och versionshanterad här.
+A personal project built in my own Microsoft 365 developer sandbox (fictional company: Nordljus AB). The whole solution, including the agent, flows and app, is exported from Power Platform with the **Power Platform CLI (`pac`)** and version-controlled here.
 
-## Vad lösningen gör
+> The solution itself is in Swedish (agent instructions, IT handbook, field names), because it was built for a Swedish workplace scenario.
+
+## What it does
 ```
-Användare i Teams ──► IT-assistenten (Copilot Studio)
-                        ├─ svarar ur IT-handboken med källa
-                        ├─ verktyg: Skapa IT-ärende ──────────┐
-                        └─ verktyg: Beställ behörighet ───────┤
+Employee in Teams ──► IT Assistant (Copilot Studio agent)
+                        ├─ answers from the IT handbook and cites the source
+                        ├─ tool: Create IT ticket ────────────┐
+                        └─ tool: Request access ──────────────┤
                                                               ▼
-                                            SharePoint-lista "Begäran"
-                                                              │ (nytt objekt)
+                                            SharePoint list "Begäran" (requests)
+                                                              │ (new item)
                                                               ▼
-                          Molnflöde: Godkännande av behörighet (Power Automate)
-                            om Ärendetyp = Behörighet:
-                              godkännande till chefen i Teams
-                              → status Godkänd/Nekad + meddelande via Flow bot
+                       Cloud flow: Access approval (Power Automate)
+                         if ticket type = access request:
+                           approval to the manager in Teams
+                           → status Approved/Rejected + message via Flow bot
                                                               ▲
-IT-teamet ──► IT-ärenden (Power Apps, arbetsyteapp) ──────────┘ ser och hanterar ärenden
+IT team ──► IT Tickets (Power Apps canvas app) ───────────────┘ view and handle tickets
 ```
 
-## Innehåll
-| Mapp | Vad |
+- The agent says honestly when the handbook has no answer and offers to create a ticket instead of guessing. It was tested with trap questions, such as asking for the office Wi-Fi password.
+- Requesting access creates a ticket with status *Waiting for approval* and returns the ticket number right away. A separate cloud flow, triggered by the list, sends the approval to the manager in Teams and updates the status when they answer.
+- The IT team works the same list through a canvas app generated from the SharePoint data.
+
+## Repository layout
+| Path | Contents |
 |---|---|
-| `src/bots/` | Agenten: inställningar och instruktioner |
-| `src/botcomponents/` | Agentens verktyg (indata/utdata som YAML), kunskapskälla (IT-handboken), ämnen |
-| `src/Workflows/` | De tre flödena som JSON (Logic Apps-format): utlösare, villkor, åtgärder |
-| `src/CanvasApps/` | Appen IT-ärenden som `.msapp` |
-| `canvas-src/` | Appen uppackad till läsbar Power Fx/YAML, t.ex. `Src/MainScreen1.fx.yaml` |
-| `src/Other/Solution.xml` | Lösningens namn, version och utgivare (prefix `pb`) |
+| `src/bots/` | The agent: settings and configuration |
+| `src/botcomponents/` | Agent tools (inputs and outputs as YAML), knowledge source (the IT handbook) and topics |
+| `src/Workflows/` | The three flows as JSON (Logic Apps format): triggers, conditions and actions |
+| `src/CanvasApps/` | The IT Tickets app as `.msapp` |
+| `canvas-src/` | The app unpacked to readable Power Fx/YAML, e.g. `Src/MainScreen1.fx.yaml` |
+| `src/Other/Solution.xml` | Solution name, version and publisher (prefix `pb`) |
 
-## Arbetsflöde (ALM)
+## ALM workflow
 ```bash
-pac auth create --name sandlada          # logga in (en gång)
-pac env select --environment <miljö-id>  # välj miljö
+pac auth create --name sandbox             # sign in (once)
+pac env select --environment <env-id>      # choose environment
 
-./hamta.sh            # exportera från miljön och packa upp till src/ → git diff → commit
-./bygg.sh             # packa src/ till out/ITassistenten.zip
-./bygg.sh importera   # packa och importera till vald miljö (t.ex. test eller produktion)
+./hamta.sh            # export from the environment and unpack to src/ → git diff → commit
+./bygg.sh             # pack src/ into out/ITassistenten.zip
+./bygg.sh importera   # pack and import into the selected environment (e.g. test or production)
 ```
 
-Nästa steg i ett riktigt projekt:
-- exportera **hanterad** lösning till test/produktion
-- anslutningsreferenser och miljövariabler för SharePoint-adressen per miljö
-- köra hämta/bygga/importera automatiskt i **GitHub Actions** (Microsoft har färdiga actions för Power Platform)
+Next steps in a real project:
+- export a **managed** solution to test and production
+- use connection references and environment variables, so the SharePoint address can differ per environment
+- run export, build and import automatically in **GitHub Actions** with Microsoft's Power Platform actions
 
-## Lärdomar
-- Agentflöden måste svara snabbt (ca 100 s); godkännanden som kan ta dagar ligger därför i ett separat molnflöde som triggas av listan – processen fungerar oavsett hur ärendet skapades.
-- Instruktioner och verktygsbeskrivningar får inte säga emot varandra (agenten valde fel prioritet tills de stämde överens).
-- Inloggning med enhetskod är blockerad som standard i nya tenanter (skydd mot nätfiske); `pac` loggar då in via webbläsaren.
+## Lessons learned
+- **Agent flows** have to respond quickly, within about 100 seconds. An approval can take days, so it runs in a separate **cloud flow** triggered by the list. As a result, the approval process works no matter how the ticket was created.
+- Agent instructions and tool descriptions must not contradict each other. The agent picked the wrong priority until they matched.
+- Device code sign-in is blocked by default in new tenants as protection against phishing, so `pac` signs in through the browser instead.
+- In the new flow designer, spaces before dynamic values can disappear, and a rich text column sends HTML into the approval card. The fix was to use plain text.
