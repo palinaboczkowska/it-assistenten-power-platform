@@ -1,0 +1,23 @@
+kind: WorkflowTool
+workflowId: dff05e88-565c-a9ed-6a39-2884e10d6050
+toolInputs:
+  - name: text
+    displayName: System
+    description: Vilket system användaren vill ha tillgång till, t.ex. lönesystemet
+
+  - name: text_1
+    displayName: Motivering
+    description: Varför användaren behöver tillgången
+
+  - name: text_2
+    displayName: Beställare
+    description: Användarens e-postadress
+
+toolOutputs:
+  - name: text
+    displayName: Ärendenummer
+
+connectionProperties:
+  $kind: ConnectionProperties
+  diagnostics:
+  mode: Invoker

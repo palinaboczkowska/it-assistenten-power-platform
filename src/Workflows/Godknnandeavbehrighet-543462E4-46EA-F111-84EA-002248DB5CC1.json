@@ -1,0 +1,210 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedsharepointonline_f43f94c1"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedapprovals_f00b6"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedteams_763e4"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "När_ett_objekt_skapas": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://bx46tky.sharepoint.com/sites/ITSupport",
+              "table": "bf5e9a5e-98b0-4cf2-93ad-78ca32a3214e"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "operationId": "GetOnNewItems",
+              "connectionName": "shared_sharepointonline"
+            }
+          }
+        }
+      },
+      "actions": {
+        "Villkor": {
+          "actions": {
+            "Starta_och_vänta_på_ett_godkännande": {
+              "type": "OpenApiConnectionWebhook",
+              "inputs": {
+                "parameters": {
+                  "approvalType": "Basic",
+                  "WebhookApprovalCreationInput/title": "@{triggerBody()?['Title']} - ärende @{triggerBody()?['ID']}",
+                  "WebhookApprovalCreationInput/assignedTo": "palina@bx46tky.onmicrosoft.com",
+                  "WebhookApprovalCreationInput/details": "@triggerBody()?['Description']",
+                  "WebhookApprovalCreationInput/itemLink": "@triggerBody()?['{Link}']",
+                  "WebhookApprovalCreationInput/itemLinkDescription": "Öppna ärendet i SharePoint",
+                  "WebhookApprovalCreationInput/enableNotifications": true,
+                  "WebhookApprovalCreationInput/enableReassignment": true
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals",
+                  "operationId": "StartAndWaitForAnApproval",
+                  "connectionName": "shared_approvals"
+                }
+              }
+            },
+            "Villkor_1": {
+              "actions": {
+                "Sätt_status_Godkänd": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "dataset": "https://bx46tky.sharepoint.com/sites/ITSupport",
+                      "table": "bf5e9a5e-98b0-4cf2-93ad-78ca32a3214e",
+                      "id": "@triggerBody()?['ID']",
+                      "item/Status/Value": "Godkänd"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "connectionName": "shared_sharepointonline"
+                    }
+                  }
+                },
+                "Meddela_godkänt": {
+                  "runAfter": {
+                    "Sätt_status_Godkänd": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "palina@bx46tky.onmicrosoft.com",
+                      "body/messageBody": "<p class=\"editor-paragraph\">Din begäran är godkänd: @{outputs('Sätt_status_Godkänd')?['body/Title']} (ärende @{outputs('Sätt_status_Godkänd')?['body/ID']})</p>"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "operationId": "PostMessageToConversation",
+                      "connectionName": "shared_teams"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Starta_och_vänta_på_ett_godkännande": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Sätt_status_Nekad": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "dataset": "https://bx46tky.sharepoint.com/sites/ITSupport",
+                        "table": "bf5e9a5e-98b0-4cf2-93ad-78ca32a3214e",
+                        "id": "@triggerBody()?['ID']",
+                        "item/Status/Value": "Nekad"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                        "operationId": "PatchItem",
+                        "connectionName": "shared_sharepointonline"
+                      }
+                    }
+                  },
+                  "Meddela_nekat": {
+                    "runAfter": {
+                      "Sätt_status_Nekad": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "poster": "Flow bot",
+                        "location": "Chat with Flow bot",
+                        "body/recipient": "palina@bx46tky.onmicrosoft.com",
+                        "body/messageBody": "<p class=\"editor-paragraph\">Din begäran har nekats: @{outputs('Sätt_status_Nekad')?['body/Title']} (ärende @{outputs('Sätt_status_Nekad')?['body/ID']}). Kontakta din chef vid frågor.</p>"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                        "operationId": "PostMessageToConversation",
+                        "connectionName": "shared_teams"
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Starta_och_vänta_på_ett_godkännande')?['body/outcome']",
+                      "Approve"
+                    ]
+                  }
+                ]
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {},
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@triggerBody()?['OData__x00c4_rendetyp/Value']",
+                  "Behörighet"
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

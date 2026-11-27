@@ -1,0 +1,10 @@
+<botcomponent schemaname="crfab_itassistenten_JNBY6e.tool.Bestllbehrighet_JFo">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Beställ       behörighet</name>
+  <parentbotid>
+    <schemaname>crfab_itassistenten_JNBY6e</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

@@ -1,0 +1,12 @@
+<botcomponent schemaname="crfab_itassistenten_JNBY6e.file.ithandbokdocx_8Z5YC">
+  <componenttype>14</componenttype>
+  <description>Den här kunskapskällan söker efter information som finns i IT-handbok.docx</description>
+  <filedata mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document">IT-handbok.docx</filedata>
+  <iscustomizable>0</iscustomizable>
+  <name>IT-handbok.docx</name>
+  <parentbotid>
+    <schemaname>crfab_itassistenten_JNBY6e</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

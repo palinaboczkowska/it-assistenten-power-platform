@@ -1,0 +1,23 @@
+kind: WorkflowTool
+workflowId: 2ebd3acc-ccba-7795-7837-2317c57857b0
+toolInputs:
+  - name: text
+    displayName: Rubrik
+    description: Kort sammanfattning av problemet, till exempel "VPN fungerar inte"
+
+  - name: text_1
+    displayName: Beskrivning
+    description: Användarens beskrivning av problemet med detaljer och felmeddelanden
+
+  - name: text_2
+    displayName: Prioritet
+    description: Hög, Normal eller Låg. Hög om personen inte kan arbeta alls eller har tappat bort en dator eller mobil
+
+toolOutputs:
+  - name: text
+    displayName: Ärendenummer
+
+connectionProperties:
+  $kind: ConnectionProperties
+  diagnostics:
+  mode: Invoker

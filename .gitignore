@@ -1,0 +1,4 @@
+# Byggartefakter: zip-filerna skapas från src/ med pac solution pack
+*.zip
+out/
+.DS_Store

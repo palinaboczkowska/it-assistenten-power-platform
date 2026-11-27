@@ -1,0 +1,24 @@
+{
+  "06158635-7bb7-4e62-ba88-2d5a9a3b26d9": {
+    "connectionRef": {
+      "displayName": "SharePoint",
+      "iconUri": "https://static.powerapps.com/resource/ppcr/2026-11-05/1.2.3961.20/sharepointonline/icon.png",
+      "id": "/providers/microsoft.powerapps/apis/shared_sharepointonline"
+    },
+    "datasets": {
+      "https://bx46tky.sharepoint.com/sites/ITSupport": {
+        "dataSources": {
+          "Begäran": {
+            "tableName": "bf5e9a5e-98b0-4cf2-93ad-78ca32a3214e"
+          }
+        }
+      }
+    },
+    "dataSources": [
+      "Begäran"
+    ],
+    "dependencies": {},
+    "dependents": [],
+    "id": "06158635-7bb7-4e62-ba88-2d5a9a3b26d9"
+  }
+}

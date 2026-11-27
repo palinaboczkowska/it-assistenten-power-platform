@@ -1,0 +1,8 @@
+<botcomponent_workflowset>
+  <botcomponent_workflow botcomponentid.schemaname="crfab_itassistenten_JNBY6e.tool.Bestllbehrighet_JFo" workflowid.workflowid="dff05e88-565c-a9ed-6a39-2884e10d6050">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+  <botcomponent_workflow botcomponentid.schemaname="crfab_itassistenten_JNBY6e.tool.SkapaIT-rende_PyX" workflowid.workflowid="2ebd3acc-ccba-7795-7837-2317c57857b0">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+</botcomponent_workflowset>
